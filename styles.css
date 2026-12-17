@@ -1,0 +1,1178 @@
+:root {
+  --bg-deep: #120f24;
+  --bg-sky: #1a1632;
+  --bg-panel: #251f47;
+  --bg-panel-dark: #181333;
+  --bg-panel-light: #383066;
+  --rpg-cream: #fff4d6;
+  --rpg-cream-dark: #f2dfb3;
+  --rpg-border: #3b2820;
+  --rpg-muted: #8a6552;
+  --rpg-gold: #ffd166;
+  --rpg-coral: #ff5c77;
+  --rpg-mint: #4ecdc4;
+  --rpg-mint-dark: #0d7a72;
+  --text-soft: #b8b0d8;
+  --font-ui: 'VT323', 'Courier New', ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --font-retro: 'Tiny5', 'VT323', 'Courier New', ui-monospace, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-deep);
+  color: var(--rpg-cream);
+  font-family: var(--font-ui);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Canvas pháo hoa toàn màn hình */
+#fxCanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+}
+
+/* Lớp phủ sọc CRT cổ điển */
+.crt-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.16) 3px,
+    rgba(0, 0, 0, 0.16) 4px
+  );
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.crt-overlay.active {
+  opacity: 1;
+}
+
+/* Khung game căn giữa chuẩn mobile-first */
+.game-shell {
+  position: relative;
+  max-width: 460px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 12px 16px 36px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Thanh HUD trên cùng */
+.hud-bar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--bg-panel-light);
+}
+
+.hud-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-retro);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  color: var(--rpg-gold);
+}
+
+.hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-btn {
+  background: #2b2452;
+  color: var(--rpg-cream);
+  border: 2px solid var(--rpg-gold);
+  padding: 4px 8px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.hud-btn.active {
+  background: var(--rpg-gold);
+  color: var(--rpg-border);
+}
+
+/* Màn hình chính của game */
+.game-viewport {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background-color: var(--bg-sky);
+  border: 4px solid var(--bg-panel-light);
+  padding: 18px 16px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.starfield {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.78;
+}
+
+.star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background-color: var(--rpg-gold);
+  animation: twinkle 2s steps(2) infinite;
+}
+
+/* Khung RPG */
+.pixel-box {
+  background-color: var(--rpg-cream);
+  color: var(--rpg-border);
+  border: 4px solid var(--rpg-border);
+  box-shadow:
+    inset -4px -4px 0 0 var(--rpg-cream-dark),
+    inset 4px 4px 0 0 #ffffff,
+    0 6px 0 0 rgba(0, 0, 0, 0.45);
+}
+
+.pixel-box-dark {
+  background-color: var(--bg-panel);
+  color: var(--rpg-cream);
+  border: 4px solid var(--rpg-gold);
+  box-shadow:
+    inset -3px -3px 0 0 var(--bg-panel-dark),
+    inset 3px 3px 0 0 var(--bg-panel-light),
+    0 6px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Nút bấm pixel */
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 3px solid var(--rpg-border);
+  box-shadow:
+    inset -3px -3px 0 0 rgba(0, 0, 0, 0.2),
+    inset 3px 3px 0 0 rgba(255, 255, 255, 0.35),
+    0 4px 0 0 var(--rpg-border);
+  transition: transform 0.1s steps(2);
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+}
+
+.pixel-btn:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset -2px -2px 0 0 rgba(0, 0, 0, 0.2),
+    inset 2px 2px 0 0 rgba(255, 255, 255, 0.35),
+    0 1px 0 0 var(--rpg-border);
+}
+
+.btn-gold {
+  background-color: var(--rpg-gold);
+  color: var(--rpg-border);
+}
+
+.btn-mint {
+  background-color: var(--rpg-mint);
+  color: var(--rpg-border);
+}
+
+.btn-cream {
+  background-color: var(--rpg-cream);
+  color: var(--rpg-border);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* Các màn chơi */
+.stage {
+  display: none;
+  position: relative;
+  z-index: 10;
+}
+
+.stage.active {
+  display: block;
+}
+
+/* Stage 1: Title Screen */
+.title-stage {
+  text-align: center;
+  padding: 12px 0;
+}
+
+.edition-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  background-color: #2b2452;
+  border: 2px solid var(--rpg-mint);
+  color: var(--rpg-mint);
+  font-family: var(--font-retro);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  margin-bottom: 18px;
+}
+
+.title-kicker {
+  margin: 0 0 6px;
+  font-family: var(--font-retro);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: var(--rpg-gold);
+}
+
+.title-main {
+  margin: 0 0 6px;
+  font-family: var(--font-retro);
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--rpg-cream);
+  text-shadow: 0 3px 0 var(--rpg-border);
+}
+
+.title-level {
+  margin: 0;
+  font-family: var(--font-retro);
+  font-size: 18px;
+  color: var(--rpg-coral);
+  letter-spacing: 0.14em;
+}
+
+.hero-sprite-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.start-wrap {
+  padding-top: 8px;
+}
+
+.start-btn {
+  width: 100%;
+  padding: 14px 24px;
+  font-family: var(--font-retro);
+  font-size: 17px;
+  letter-spacing: 0.08em;
+}
+
+.start-hint {
+  margin: 12px 0 0;
+  font-size: 16px;
+  color: var(--text-soft);
+}
+
+/* Stage 2: RPG Dialog */
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.chapter-label {
+  font-family: var(--font-retro);
+  font-size: 12px;
+  color: var(--rpg-mint);
+  letter-spacing: 0.08em;
+}
+
+.skip-btn {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--rpg-gold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.portrait-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 18px;
+}
+
+.portrait-frame {
+  padding: 12px;
+  display: inline-block;
+}
+
+.host-tag {
+  margin-top: 10px;
+  padding: 3px 12px;
+  background-color: var(--rpg-coral);
+  color: var(--rpg-cream);
+  border: 2px solid var(--rpg-border);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.dialog-box {
+  padding: 16px;
+  min-height: 144px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dialog-text {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--rpg-border);
+}
+
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rpg-muted);
+}
+
+.dialog-next {
+  color: var(--rpg-coral);
+}
+
+/* Stage 3: Quest Board */
+.quest-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.countdown-box {
+  padding: 12px;
+  text-align: center;
+}
+
+.countdown-label {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--rpg-mint);
+  letter-spacing: 0.08em;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.cd-cell {
+  background-color: var(--bg-sky);
+  border: 2px solid var(--bg-panel-light);
+  padding: 8px 4px;
+}
+
+.cd-num {
+  font-family: var(--font-retro);
+  font-size: 22px;
+  color: var(--rpg-gold);
+  margin-bottom: 4px;
+}
+
+.cd-num-sec {
+  color: var(--rpg-coral);
+}
+
+.cd-unit {
+  font-size: 14px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.countdown-live {
+  margin: 10px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--rpg-gold);
+}
+
+.quest-card {
+  padding: 14px 16px;
+}
+
+.quest-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--rpg-border);
+}
+
+.quest-card-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.quest-badge {
+  padding: 2px 8px;
+  background-color: var(--rpg-gold);
+  border: 2px solid var(--rpg-border);
+  font-family: var(--font-retro);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.quest-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 17px;
+}
+
+.quest-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.quest-key {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.quest-val {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.map-btn {
+  margin-top: 6px;
+  padding: 5px 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Lộ trình 4 chặng */
+.quest-timeline-wrap {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 2px dashed var(--rpg-border);
+}
+
+.timeline-heading {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--rpg-border);
+  letter-spacing: 0.04em;
+}
+
+.quest-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 3px dashed var(--rpg-border);
+}
+
+.timeline-item {
+  position: relative;
+  padding: 7px 10px;
+  background-color: var(--rpg-cream-dark);
+  border: 2px solid var(--rpg-border);
+}
+
+.timeline-badge {
+  display: inline-block;
+  margin-bottom: 3px;
+  padding: 1px 6px;
+  background-color: var(--rpg-border);
+  color: var(--rpg-gold);
+  font-family: var(--font-retro);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.timeline-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--rpg-border);
+}
+
+.timeline-detail {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--rpg-muted);
+  line-height: 1.35;
+}
+
+.member-route {
+  color: var(--rpg-border);
+  line-height: 1.4;
+}
+
+/* Chặng ẩn xuyên đêm */
+.secret-wrap {
+  margin-top: 10px;
+}
+
+.secret-unlock-btn {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.secret-timeline {
+  margin-top: 10px;
+  border-left-color: var(--rpg-gold);
+}
+
+.timeline-item.secret-item {
+  background-color: var(--bg-panel);
+  border-color: var(--rpg-gold);
+}
+
+.timeline-item.secret-item .timeline-title {
+  color: var(--rpg-cream);
+}
+
+.timeline-item.secret-item .timeline-detail {
+  color: var(--text-soft);
+}
+
+.timeline-badge.secret-badge {
+  background-color: var(--rpg-coral);
+  color: var(--rpg-cream);
+}
+
+/* Dress Code Pixel Character Showcase */
+.dresscode-box {
+  padding: 14px;
+}
+
+.dc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dc-heading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--rpg-gold);
+  letter-spacing: 0.04em;
+}
+
+.dc-gender-toggle {
+  display: inline-flex;
+  border: 2px solid var(--rpg-gold);
+  background-color: var(--bg-sky);
+}
+
+.dc-gender-btn {
+  border: none;
+  background: transparent;
+  color: var(--rpg-cream);
+  padding: 4px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dc-gender-btn.active {
+  background-color: var(--rpg-gold);
+  color: var(--rpg-border);
+}
+
+.dc-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 8px;
+  background: radial-gradient(circle at center, #2f285c 0%, #16122c 75%);
+  border: 2px solid var(--bg-panel-light);
+}
+
+.dc-nav-btn {
+  padding: 8px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.dc-sprite-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 136px;
+  flex: 1;
+}
+
+.dc-sprite-slot {
+  position: relative;
+  z-index: 2;
+  line-height: 0;
+}
+
+.dc-pedestal {
+  width: 96px;
+  height: 10px;
+  margin-top: -4px;
+  background-color: #383066;
+  border: 2px solid var(--rpg-mint);
+}
+
+.dc-sparkle {
+  position: absolute;
+  font-size: 12px;
+  color: var(--rpg-gold);
+  animation: pxSparkle 1.4s steps(2) infinite;
+}
+
+.dc-sparkle-a {
+  top: 8px;
+  left: 16%;
+}
+
+.dc-sparkle-b {
+  top: 22px;
+  right: 16%;
+  color: var(--rpg-mint);
+  animation-delay: 0.7s;
+}
+
+.dc-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.dc-style-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.dc-pill {
+  width: 28px;
+  height: 26px;
+  border: 2px solid var(--bg-panel-light);
+  background-color: var(--bg-sky);
+  color: var(--text-soft);
+  font-family: var(--font-retro);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dc-pill.active {
+  border-color: var(--rpg-mint);
+  background-color: var(--rpg-mint);
+  color: var(--rpg-border);
+}
+
+.dc-random-btn {
+  padding: 5px 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dc-info {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px dashed var(--bg-panel-light);
+  text-align: center;
+}
+
+.dc-style-name {
+  margin: 0 0 4px;
+  font-family: var(--font-retro);
+  font-size: 15px;
+  color: var(--rpg-mint);
+}
+
+.dc-style-tagline {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--rpg-cream);
+}
+
+.dc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dc-tag {
+  padding: 3px 8px;
+  background-color: var(--bg-sky);
+  border: 2px solid var(--bg-panel-light);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rpg-gold);
+}
+
+/* Pixel Character Animations */
+@keyframes pxCharIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.px-char-idle {
+  animation: pxCharIdle 0.8s steps(2) infinite;
+}
+
+@keyframes pxCharAcc {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.px-char-acc {
+  animation: pxCharAcc 0.8s steps(2) infinite;
+}
+
+@keyframes pxCharGlow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.px-char-glow {
+  animation: pxCharGlow 1.1s steps(2) infinite;
+}
+
+@keyframes pxSparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* Interactive Cake */
+.cake-box {
+  padding: 12px;
+  text-align: center;
+}
+
+.cake-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--rpg-gold);
+}
+
+.cake-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.cake-btn:active {
+  transform: scale(0.94);
+}
+
+.cake-status {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--rpg-mint);
+}
+
+/* Choice Menu */
+.choice-box {
+  padding: 14px 16px;
+}
+
+.choice-title {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+.troll-msg {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  background-color: var(--rpg-border);
+  color: var(--rpg-gold);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.choice-area {
+  position: relative;
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.accept-btn {
+  padding: 12px 16px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.decline-btn {
+  padding: 8px 20px;
+  font-size: 16px;
+  font-weight: 700;
+  transition: transform 0.16s ease;
+}
+
+/* Stage 4: Victory Screen */
+.victory-stage {
+  text-align: center;
+  padding: 12px 0;
+}
+
+.victory-kicker {
+  margin: 0 0 6px;
+  font-family: var(--font-retro);
+  font-size: 13px;
+  color: var(--rpg-mint);
+  letter-spacing: 0.1em;
+}
+
+.victory-title {
+  margin: 0 0 18px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--rpg-gold);
+}
+
+.member-card {
+  padding: 16px;
+  text-align: left;
+  margin-bottom: 18px;
+}
+
+.member-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--rpg-border);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.vip-badge {
+  padding: 2px 8px;
+  background-color: var(--rpg-coral);
+  color: var(--rpg-cream);
+  border: 2px solid var(--rpg-border);
+  font-family: var(--font-retro);
+  font-size: 11px;
+}
+
+.member-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.trophy-wrap {
+  flex-shrink: 0;
+  background-color: var(--bg-sky);
+  padding: 8px;
+  border: 2px solid var(--rpg-border);
+}
+
+.member-info p {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.member-info .member-party-name {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.member-status {
+  color: var(--rpg-mint-dark);
+}
+
+.victory-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 480px) {
+  .victory-actions {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+
+.action-btn {
+  padding: 10px 16px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.game-footer {
+  text-align: center;
+  padding-top: 12px;
+  font-size: 15px;
+  color: #8d85b0;
+}
+
+/* Secret Message Form */
+.secret-form-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.secret-form-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--rpg-border);
+}
+
+.secret-input,
+.secret-textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--rpg-border);
+  background-color: #ffffff;
+  border: 3px solid var(--rpg-border);
+  outline: none;
+}
+
+.secret-input:focus,
+.secret-textarea:focus {
+  border-color: var(--rpg-coral);
+}
+
+.secret-textarea {
+  resize: vertical;
+  min-height: 92px;
+  line-height: 1.4;
+}
+
+.secret-status {
+  margin: 0;
+  padding: 6px 8px;
+  background-color: var(--rpg-border);
+  color: var(--rpg-gold);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.secret-skip-btn {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rpg-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Host Inbox Modal (?admin=1 hoặc chạm tiêu đề 5 lần) */
+.admin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(18, 15, 36, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.admin-panel {
+  width: 100%;
+  max-width: 440px;
+  max-height: 82vh;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--rpg-border);
+}
+
+.admin-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.admin-close-btn {
+  padding: 4px 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.admin-note {
+  margin: 0;
+  padding: 8px 10px;
+  background-color: var(--rpg-cream-dark);
+  border: 2px solid var(--rpg-border);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.admin-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 44vh;
+}
+
+.admin-item {
+  padding: 8px 10px;
+  background-color: #ffffff;
+  border: 2px solid var(--rpg-border);
+}
+
+.admin-item-meta {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rpg-coral);
+}
+
+.admin-item-body {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--rpg-border);
+  white-space: pre-wrap;
+}
+
+.admin-empty {
+  margin: 0;
+  padding: 16px 8px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--rpg-muted);
+}
+
+.admin-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.admin-clear-btn {
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Keyframes */
+@keyframes blinkPixel {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
+}
+
+.blink-pixel {
+  animation: blinkPixel 1s infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.float-pixel {
+  animation: floatSlow 2.4s steps(4) infinite;
+}
+
+@keyframes flameFlicker {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50% { transform: scaleY(1.15) translateY(-1px); }
+}
+
+.flame {
+  transform-origin: center bottom;
+  animation: flameFlicker 0.35s steps(2) infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}

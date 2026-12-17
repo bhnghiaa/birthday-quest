@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Party — Thiệp Mời Sinh Nhật 16-Bit</title>
+
+  <!-- Open Graph cho link preview đẹp khi gửi qua Messenger / Zalo -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="★ BIRTHDAY PARTY — Sinh Nhật Nghĩa LV.23 ★" />
+  <meta property="og:description"
+    content="Chốt kèo dự tiệc sinh nhật phong cách game 16-bit cổ điển cùng hội bạn thân!" />
+
+  <!-- Font Pixel hỗ trợ đầy đủ dấu tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=VT323&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <canvas id="fxCanvas"></canvas>
+  <div id="crtOverlay" class="crt-overlay active"></div>
+
+  <div class="game-shell">
+    <!-- Thanh HUD trên cùng -->
+    <header class="hud-bar">
+      <div class="hud-title">
+        <span>★</span>
+        <span>BIRTHDAY PARTY</span>
+      </div>
+      <div class="hud-controls">
+        <button id="btnCrt" type="button" class="hud-btn active" title="Bật/tắt hiệu ứng CRT">CRT</button>
+        <button id="btnAudio" type="button" class="hud-btn" title="Bật/tắt nhạc 8-bit">🔇</button>
+        <button id="btnReset" type="button" class="hud-btn" title="Chơi lại từ đầu">↺</button>
+      </div>
+    </header>
+
+    <!-- Khung hiển thị game -->
+    <main class="game-viewport">
+      <div id="starfield" class="starfield"></div>
+
+      <!-- STAGE 1: TITLE SCREEN -->
+      <section id="stage1" class="stage active title-stage">
+
+        <p class="title-kicker">★ PARTY INVITATION ★</p>
+        <h1 id="titleHost" class="title-main">LEVEL UP! NGHĨA</h1>
+        <p id="titleLevel" class="title-level">— LV. 23 —</p>
+
+        <div class="hero-sprite-wrap">
+          <div class="float-pixel">
+            <svg width="128" height="128" viewBox="0 0 32 32" shape-rendering="crispEdges"
+              aria-label="Bánh sinh nhật pixel">
+              <rect x="4" y="27" width="24" height="2" fill="#ffd166" />
+              <rect x="6" y="29" width="20" height="1" fill="#c99a32" />
+              <rect x="6" y="18" width="20" height="9" fill="#ff9ebb" />
+              <rect x="6" y="22" width="20" height="5" fill="#ff5c77" />
+              <rect x="6" y="18" width="2" height="9" fill="#e04360" />
+              <rect x="24" y="18" width="2" height="9" fill="#e04360" />
+              <rect x="6" y="15" width="20" height="4" fill="#fff4d6" />
+              <rect x="8" y="19" width="3" height="2" fill="#fff4d6" />
+              <rect x="14" y="19" width="4" height="3" fill="#fff4d6" />
+              <rect x="21" y="19" width="3" height="2" fill="#fff4d6" />
+              <rect x="9" y="16" width="2" height="1" fill="#4ecdc4" />
+              <rect x="15" y="17" width="2" height="1" fill="#ff5c77" />
+              <rect x="21" y="16" width="2" height="1" fill="#ffd166" />
+              <rect x="10" y="10" width="2" height="5" fill="#4ecdc4" />
+              <rect x="15" y="9" width="2" height="6" fill="#ffd166" />
+              <rect x="20" y="10" width="2" height="5" fill="#4ecdc4" />
+              <g class="flame">
+                <rect x="10" y="7" width="2" height="3" fill="#ffd166" />
+                <rect x="10" y="8" width="1" height="1" fill="#ff5c77" />
+                <rect x="15" y="6" width="2" height="3" fill="#ffd166" />
+                <rect x="16" y="7" width="1" height="1" fill="#ff5c77" />
+                <rect x="20" y="7" width="2" height="3" fill="#ffd166" />
+                <rect x="21" y="8" width="1" height="1" fill="#ff5c77" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="start-wrap">
+          <button id="btnStart" type="button" class="pixel-btn btn-gold start-btn blink-pixel">
+            ▶ PRESS START
+          </button>
+        </div>
+      </section>
+
+      <!-- STAGE 2: RPG DIALOG -->
+      <section id="stage2" class="stage">
+        <div class="dialog-header">
+          <span class="chapter-label">CHAPTER 1: LỜI MỜI</span>
+          <button id="btnSkipDialog" type="button" class="skip-btn">Bỏ qua &gt;&gt;</button>
+        </div>
+
+        <div class="portrait-wrap">
+          <div class="pixel-box-dark portrait-frame float-pixel">
+            <svg width="96" height="96" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-label="Nhân vật chủ tiệc">
+              <rect x="10" y="1" width="4" height="2" fill="#ffd166" />
+              <rect x="9" y="3" width="6" height="2" fill="#ff5c77" />
+              <rect x="8" y="5" width="8" height="2" fill="#4ecdc4" />
+              <rect x="7" y="7" width="10" height="3" fill="#3b2820" />
+              <rect x="6" y="8" width="2" height="4" fill="#3b2820" />
+              <rect x="16" y="8" width="2" height="4" fill="#3b2820" />
+              <rect x="8" y="9" width="8" height="7" fill="#ffd4b2" />
+              <rect x="9" y="11" width="2" height="2" fill="#1a1632" />
+              <rect x="13" y="11" width="2" height="2" fill="#1a1632" />
+              <rect x="8" y="13" width="1" height="1" fill="#ff5c77" />
+              <rect x="15" y="13" width="1" height="1" fill="#ff5c77" />
+              <rect x="11" y="14" width="2" height="1" fill="#3b2820" />
+              <rect x="6" y="16" width="12" height="6" fill="#4ecdc4" />
+              <rect x="10" y="16" width="4" height="6" fill="#ffd166" />
+              <rect x="4" y="15" width="2" height="4" fill="#ffd4b2" />
+              <rect x="18" y="15" width="2" height="4" fill="#ffd4b2" />
+            </svg>
+          </div>
+        </div>
+
+        <div id="dialogBox" class="pixel-box dialog-box">
+          <p id="dialogText" class="dialog-text"></p>
+          <div class="dialog-footer">
+            <span id="dialogProgress">1 / 3</span>
+            <span class="dialog-next blink-pixel">▼ Chạm để tiếp tục</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 3: QUEST BOARD -->
+      <section id="stage3" class="stage">
+        <div class="quest-stack">
+          <div class="pixel-box-dark countdown-box">
+            <p class="countdown-label">⏳ ĐẾM NGƯỢC TỚI GIỜ G</p>
+            <div id="countdownGrid" class="countdown-grid">
+              <div class="cd-cell">
+                <div id="cdDays" class="cd-num">00</div>
+                <div class="cd-unit">NGÀY</div>
+              </div>
+              <div class="cd-cell">
+                <div id="cdHours" class="cd-num">00</div>
+                <div class="cd-unit">GIỜ</div>
+              </div>
+              <div class="cd-cell">
+                <div id="cdMins" class="cd-num">00</div>
+                <div class="cd-unit">PHÚT</div>
+              </div>
+              <div class="cd-cell">
+                <div id="cdSecs" class="cd-num cd-num-sec">00</div>
+                <div class="cd-unit">GIÂY</div>
+              </div>
+            </div>
+            <p id="countdownLive" class="countdown-live hidden">🎉 TIỆC ĐANG DIỄN RA! ĐẾN NGAY THÔI!</p>
+          </div>
+
+          <div class="pixel-box quest-card">
+            <div class="quest-card-head">
+              <h2 class="quest-card-title">📜 LỊCH TRÌNH ĂN CHƠI</h2>
+              <span class="quest-badge">MAIN EVENT</span>
+            </div>
+
+            <div class="quest-rows">
+              <div class="quest-row">
+                <span class="quest-key">📅 THỜI GIAN:</span>
+                <span id="questTime" class="quest-val"></span>
+              </div>
+
+              <div class="quest-row">
+                <span class="quest-key">📍 ĐIỂM TẬP TRUNG:</span>
+                <div class="quest-val">
+                  <div id="questVenue"></div>
+                  <button id="btnMap" type="button" class="pixel-btn btn-mint map-btn">
+                    🗺️ MỞ BẢN ĐỒ
+                  </button>
+                </div>
+              </div>
+
+              <div class="quest-timeline-wrap">
+                <p class="timeline-heading">⚔️ LỘ TRÌNH 4 CHẶNG</p>
+                <div id="questTimeline" class="quest-timeline"></div>
+                <div id="secretWrap" class="secret-wrap">
+                  <button id="btnUnlockSecret" type="button" class="pixel-btn btn-gold secret-unlock-btn">
+                    🔒 (??? • XUYÊN ĐÊM)
+                  </button>
+                  <div id="secretTimeline" class="quest-timeline secret-timeline hidden"></div>
+                </div>
+              </div>
+
+
+            </div>
+          </div>
+
+          <div id="dressCodeGallery" class="pixel-box-dark dresscode-box"></div>
+
+          <div class="pixel-box-dark cake-box">
+            <button id="btnCake" type="button" class="cake-btn" aria-label="Bánh kem tương tác">
+              <svg width="96" height="96" viewBox="0 0 32 32" shape-rendering="crispEdges">
+                <rect x="4" y="27" width="24" height="2" fill="#ffd166" />
+                <rect x="6" y="18" width="20" height="9" fill="#ff9ebb" />
+                <rect x="6" y="22" width="20" height="5" fill="#ff5c77" />
+                <rect x="6" y="15" width="20" height="4" fill="#fff4d6" />
+                <rect x="8" y="19" width="3" height="2" fill="#fff4d6" />
+                <rect x="14" y="19" width="4" height="3" fill="#fff4d6" />
+                <rect x="21" y="19" width="3" height="2" fill="#fff4d6" />
+                <rect x="10" y="10" width="2" height="5" fill="#4ecdc4" />
+                <rect x="15" y="9" width="2" height="6" fill="#ffd166" />
+                <rect x="20" y="10" width="2" height="5" fill="#4ecdc4" />
+                <g id="cakeFlames" class="flame">
+                  <rect x="10" y="7" width="2" height="3" fill="#ffd166" />
+                  <rect x="10" y="8" width="1" height="1" fill="#ff5c77" />
+                  <rect x="15" y="6" width="2" height="3" fill="#ffd166" />
+                  <rect x="16" y="7" width="1" height="1" fill="#ff5c77" />
+                  <rect x="20" y="7" width="2" height="3" fill="#ffd166" />
+                  <rect x="21" y="8" width="1" height="1" fill="#ff5c77" />
+                </g>
+                <g id="cakeSmoke" style="display:none;">
+                  <rect x="10" y="6" width="1" height="2" fill="#b8b0d8" />
+                  <rect x="15" y="5" width="1" height="2" fill="#b8b0d8" />
+                  <rect x="20" y="6" width="1" height="2" fill="#b8b0d8" />
+                </g>
+              </svg>
+            </button>
+          </div>
+
+          <div class="pixel-box choice-box">
+            <p class="choice-title">💌 CÓ ĐIỀU GÌ THẦM KÍN VỚI TỚ KHÔNG?</p>
+            <p id="trollMsg" class="troll-msg hidden"></p>
+
+            <div id="choiceArea" class="choice-area">
+              <button id="btnAccept" type="button" class="pixel-btn btn-mint btn-full accept-btn">
+                ▶ CÓ! ĐỂ TỚI TIỆC NÓI NHÉ 💌
+              </button>
+              <button id="btnDecline" type="button" class="pixel-btn btn-cream decline-btn">
+                KHÔNG CÓ GÌ ĐÂU
+              </button>
+            </div>
+
+            <div id="secretFormBox" class="secret-form-box hidden">
+              <p class="secret-form-title">🤫 NHẮN RIÊNG CHO CHỦ TIỆC</p>
+              <input id="secretSender" type="text" maxlength="40" class="secret-input"
+                placeholder="Tên hoặc biệt danh (để trống = Ẩn danh 🕵️)" />
+              <textarea id="secretMessage" rows="4" maxlength="500" class="secret-textarea"
+                placeholder="Viết điều thầm kín muốn nhắn cho tớ tại đây..."></textarea>
+              <p id="secretFormStatus" class="secret-status hidden"></p>
+              <button id="btnSendSecret" type="button" class="pixel-btn btn-gold btn-full accept-btn">
+                📨 GỬI BÍ MẬT
+              </button>
+              <button id="btnSkipSecret" type="button" class="secret-skip-btn">
+                Để tới tiệc nói trực tiếp &gt;&gt;
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 4: VICTORY / PARTY MEMBER CARD -->
+      <section id="stage4" class="stage victory-stage">
+        <p class="victory-kicker">★ SECRET UNLOCKED! ★</p>
+        <h2 id="victoryTitle" class="victory-title">HẸN TỚI TIỆC NÓI NHA! 💌</h2>
+
+        <div class="pixel-box member-card">
+          <div class="member-head">
+            <span>🪪 THẺ THÀNH VIÊN</span>
+            <span class="vip-badge">PARTY PASS</span>
+          </div>
+
+          <div class="member-body">
+            <div class="trophy-wrap">
+              <svg width="48" height="48" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                <rect x="4" y="2" width="8" height="6" fill="#ffd166" />
+                <rect x="2" y="3" width="2" height="3" fill="#ffd166" />
+                <rect x="12" y="3" width="2" height="3" fill="#ffd166" />
+                <rect x="5" y="8" width="6" height="2" fill="#e6b445" />
+                <rect x="7" y="10" width="2" height="3" fill="#e6b445" />
+                <rect x="4" y="13" width="8" height="2" fill="#3b2820" />
+              </svg>
+            </div>
+            <div class="member-info">
+              <p id="cardTitle" class="member-party-name"></p>
+              <p id="cardTime"></p>
+              <p id="cardVenue"></p>
+              <p id="cardRoute" class="member-route"></p>
+              <p class="member-status">✔ Trạng thái: Hẹn tới tiệc tâm sự hết lòng!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="victory-actions">
+          <button id="btnCalendar" type="button" class="pixel-btn btn-gold action-btn">
+            📅 LƯU VÀO LỊCH
+          </button>
+          <button id="btnReplay" type="button" class="pixel-btn btn-mint action-btn">
+            ↺ XEM LẠI TỪ ĐẦU
+          </button>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <div id="adminModal" class="admin-modal hidden" role="dialog" aria-modal="true" aria-label="Hộp thư lời thầm kín">
+    <div class="pixel-box admin-panel">
+      <div class="admin-head">
+        <h3 class="admin-title">📬 HỘP THƯ THẦM KÍN</h3>
+        <button id="btnCloseAdmin" type="button" class="pixel-btn btn-cream admin-close-btn">✕</button>
+      </div>
+      <p id="adminNote" class="admin-note"></p>
+      <div id="adminList" class="admin-list"></div>
+      <div class="admin-actions">
+        <button id="btnClearSecrets" type="button" class="pixel-btn btn-cream admin-clear-btn">
+          🗑️ XÓA BỘ NHỚ LOCAL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./effects.js"></script>
+  <script src="./dresscode.js"></script>
+  <script src="./app.js"></script>
+</body>
+
+</html>
