@@ -267,22 +267,24 @@
   const cakeStatus = document.getElementById('cakeStatus');
   const btnCake = document.getElementById('btnCake');
 
-  btnCake.addEventListener('click', function () {
-    candlesLit = !candlesLit;
-    audio.candle();
-    const rect = btnCake.getBoundingClientRect();
-    fx.spawnBurst(rect.left + rect.width / 2, rect.top + 24, 18);
+  if (btnCake) {
+    btnCake.addEventListener('click', function () {
+      candlesLit = !candlesLit;
+      audio.candle();
+      const rect = btnCake.getBoundingClientRect();
+      fx.spawnBurst(rect.left + rect.width / 2, rect.top + 24, 18);
 
-    if (!candlesLit) {
-      cakeFlames.style.display = 'none';
-      cakeSmoke.style.display = 'block';
-      cakeStatus.textContent = 'Phù! Ước một điều cho chủ tiệc nào ✨ (Chạm lại để đốt nến)';
-    } else {
-      cakeFlames.style.display = 'block';
-      cakeSmoke.style.display = 'none';
-      cakeStatus.textContent = 'Nến đã cháy lại rồi! Chạm để thổi tắt nhé.';
-    }
-  });
+      if (!candlesLit) {
+        if (cakeFlames) cakeFlames.style.display = 'none';
+        if (cakeSmoke) cakeSmoke.style.display = 'block';
+        if (cakeStatus) cakeStatus.textContent = 'Phù! Ước một điều cho chủ tiệc nào ✨ (Chạm lại để đốt nến)';
+      } else {
+        if (cakeFlames) cakeFlames.style.display = 'block';
+        if (cakeSmoke) cakeSmoke.style.display = 'none';
+        if (cakeStatus) cakeStatus.textContent = 'Nến đã cháy lại rồi! Chạm để thổi tắt nhé.';
+      }
+    });
+  }
 
   // Chốt kèo -> mở khung nhập lời thầm kín, nút Từ chối né người dùng
   const btnAccept = document.getElementById('btnAccept');
@@ -395,7 +397,7 @@
         .then(function (res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           btnSendSecret.disabled = false;
-          btnSendSecret.textContent = '📨 GỬI BÍ MẬT CHO CHỦ TIỆC';
+          btnSendSecret.textContent = '📨 GỬI BÍ MẬT';
           finishToVictory('ĐÃ GỬI LỜI THẦM KÍN! 💌');
         })
         .catch(function () {
@@ -446,23 +448,27 @@
     isTyping = false;
 
     candlesLit = true;
-    cakeFlames.style.display = 'block';
-    cakeSmoke.style.display = 'none';
-    cakeStatus.textContent = 'Nến đang cháy rực rỡ! Chạm để thổi tắt nhé.';
+    if (cakeFlames) cakeFlames.style.display = 'block';
+    if (cakeSmoke) cakeSmoke.style.display = 'none';
+    if (cakeStatus) cakeStatus.textContent = 'Nến đang cháy rực rỡ! Chạm để thổi tắt nhé.';
 
     declineClicks = 0;
-    trollMsg.classList.add('hidden');
-    choiceArea.classList.remove('hidden');
-    secretFormBox.classList.add('hidden');
-    secretFormStatus.classList.add('hidden');
-    secretSender.value = '';
-    secretMessage.value = '';
-    btnSendSecret.disabled = false;
-    btnSendSecret.textContent = '📨 GỬI BÍ MẬT CHO CHỦ TIỆC';
-    btnDecline.style.transform = 'translate(0, 0)';
-    btnDecline.textContent = 'KHÔNG CÓ GÌ ĐÂU';
-    btnDecline.classList.add('btn-cream');
-    btnDecline.classList.remove('btn-gold');
+    if (trollMsg) trollMsg.classList.add('hidden');
+    if (choiceArea) choiceArea.classList.remove('hidden');
+    if (secretFormBox) secretFormBox.classList.add('hidden');
+    if (secretFormStatus) secretFormStatus.classList.add('hidden');
+    if (secretSender) secretSender.value = '';
+    if (secretMessage) secretMessage.value = '';
+    if (btnSendSecret) {
+      btnSendSecret.disabled = false;
+      btnSendSecret.textContent = '📨 GỬI BÍ MẬT';
+    }
+    if (btnDecline) {
+      btnDecline.style.transform = 'translate(0, 0)';
+      btnDecline.textContent = 'KHÔNG CÓ GÌ ĐÂU';
+      btnDecline.classList.add('btn-cream');
+      btnDecline.classList.remove('btn-gold');
+    }
 
     if (secretTimelineEl && btnUnlockSecret) {
       secretTimelineEl.classList.add('hidden');
@@ -473,8 +479,9 @@
     showStage(1);
   }
 
-  document.getElementById('btnReplay').addEventListener('click', resetAll);
-  btnReset.addEventListener('click', resetAll);
+  const btnReplay = document.getElementById('btnReplay');
+  if (btnReplay) btnReplay.addEventListener('click', resetAll);
+  if (btnReset) btnReset.addEventListener('click', resetAll);
 
   // Hộp thư chủ tiệc (?admin=1 hoặc chạm ★ BIRTHDAY PARTY 5 lần)
   const adminModal = document.getElementById('adminModal');
