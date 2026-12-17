@@ -19,7 +19,7 @@
   }
 
   // Nạp dữ liệu từ config.js vào giao diện
-  document.title = 'Birthday Party — Sinh Nhật ' + cfg.hostName + ' LV.' + cfg.level;
+  document.title = 'Birthday Party';
   setText('editionBadge', cfg.badgeText);
   setText('titleHost', 'LEVEL UP! ' + cfg.hostName);
   setText('titleLevel', '— LV. ' + cfg.level + ' —');
